@@ -1,0 +1,44 @@
+{
+  "name": "Haunted Ledger Coven",
+  "description": "Three deterministic ghost agents that run inside the browser. No LLM, no network, no backend.",
+  "version": "1.0.0",
+  "protocolNote": "A2A-style task bus – not a full A2A implementation. Task ids, states and agent-card structure borrow A2A concepts for demonstration purposes only.",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false
+  },
+  "provider": {
+    "organization": "Gaurav Jain",
+    "url": "https://github.com/jaingaurav1601/haunted-ledger"
+  },
+  "skills": [
+    {
+      "id": "wail",
+      "name": "Wail",
+      "description": "Banshee scans all souls for overdue items and emits a wail whisper for each one, then commissions a 'rank' task from Reaper.",
+      "inputModes": ["souls-array"],
+      "outputModes": ["task-object", "whisper"]
+    },
+    {
+      "id": "rank",
+      "name": "Rank",
+      "description": "Reaper orders souls by doom score (100 if overdue; otherwise max(0,100-hoursUntilDue*2); no due date = 10) and attaches Doom #N badges.",
+      "inputModes": ["souls-array"],
+      "outputModes": ["ordered-souls-array", "doom-badges"]
+    },
+    {
+      "id": "split",
+      "name": "Split",
+      "description": "Medium decomposes the highest-doom soul into sub-rites by splitting on ' and ', commas, semicolons and ' then '. Falls back to Begin / Continue / Finish.",
+      "inputModes": ["soul-object"],
+      "outputModes": ["rites-array"]
+    },
+    {
+      "id": "send-soul",
+      "name": "Send Soul",
+      "description": "Signs a soul with ECDSA P-256 and encodes it as a haunt link that another ledger can verify and optionally accept.",
+      "inputModes": ["soul-object"],
+      "outputModes": ["haunt-link", "haunt-json"]
+    }
+  ]
+}
