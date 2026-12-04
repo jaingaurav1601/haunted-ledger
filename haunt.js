@@ -137,7 +137,7 @@
   }
 
   // Build a pact payload
-  function buildPact(soul, forfeit, name, stake, forfeitType, forfeitUrl, shame) {
+  function buildPact(soul, forfeit, name, stake, forfeitType, forfeitUrl, shame, runSteps) {
     const id = base64urlEncode(crypto.getRandomValues(new Uint8Array(16)).buffer);
     return {
       v: 1,
@@ -150,7 +150,8 @@
         stake:       typeof stake === 'number' ? stake : 0,
         forfeitType: forfeitType || 'Promise',
         forfeitUrl:  forfeitUrl  || '',
-        shame:       shame       === true
+        shame:       shame       === true,
+        run:         runSteps > 0 ? { steps: runSteps } : null
       },
       from: _fingerprint,
       ts: new Date().toISOString(),
@@ -159,12 +160,13 @@
   }
 
   // Build a proof payload
-  function buildProof(pact, completedAt) {
+  function buildProof(pact, completedAt, run) {
     return {
       v: 1,
       type: 'proof',
       pact: { id: pact.id },
       completedAt: completedAt || new Date().toISOString(),
+      run: run || null,
       from: _fingerprint,
       ts: new Date().toISOString(),
       nonce: base64urlEncode(crypto.getRandomValues(new Uint8Array(12)).buffer)
