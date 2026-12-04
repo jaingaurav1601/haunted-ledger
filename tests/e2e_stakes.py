@@ -34,9 +34,12 @@ def run(url=None):
             if d: pg.fill("#due-date", d); pg.fill("#due-time", "09:00")
             pg.click(".seal-btn")
         def row(pg, text): return pg.locator(".soul-item", has_text=text).first
-        def meter(pg): return int(pg.inner_text("#credits-meter").split(":")[1].split()[0])
+        def meter(pg):
+            pg.wait_for_timeout(2300)  # let the drain animation finish
+            return int(pg.inner_text("#credits-meter").split(":")[1].split()[0])
         # R1/R2: start at 100, a stake reserves credits, honest label
         expect(a.locator("#credits-meter")).to_contain_text("100")
+        # drain animation checked below
         assert "No money moves" in a.inner_text("body")
         add(a, "Finish the deck", TOMORROW)
         row(a, "Finish the deck").locator(".pact-btn").click()
