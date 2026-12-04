@@ -54,7 +54,7 @@ def run(url=None):
         r1 = bp.locator(".pact-row", has_text="Finish the pitch deck"); expect(r1.locator(".pact-status")).to_have_text("PENDING")
         # tampered pact link is rejected, one clean message
         bad = link1[:-6] + ("AAAAAA" if not link1.endswith("AAAAAA") else "BBBBBB")
-        cp.goto(bad); cp.reload(); t = cp.inner_text("#haunt-recv-dialog"); assert "TAMPERED" in t and "parse error" not in t.lower(), t
+        cp.goto(bad); cp.reload(); expect(cp.locator("#haunt-recv-dialog")).to_contain_text("TAMPERED"); t = cp.inner_text("#haunt-recv-dialog"); assert "TAMPERED" in t and "parse error" not in t.lower(), t
         # tamper demo button in the pact dialog
         row(a, "Call the mother").locator(".pact-btn").click(); a.fill("#pact-forfeit", "I wash the dishes"); a.click("#pact-seal")
         expect(a.locator("#pact-link")).not_to_have_value(""); link2 = a.input_value("#pact-link"); a.keyboard.press("Escape")
@@ -63,7 +63,7 @@ def run(url=None):
         expect(a.locator("#proof-dialog")).to_be_visible(); proof = a.input_value("#proof-link"); assert "#haunt=" in proof
         a.keyboard.press("Escape")
         # a stranger's ledger has no such pact: not tamper wording
-        cp.goto(proof); cp.reload(); t = cp.inner_text("#haunt-recv-dialog").lower(); assert "no matching pact" in t and "tampered" not in t, t
+        cp.goto(proof); cp.reload(); expect(cp.locator("#haunt-recv-dialog")).to_contain_text("No matching pact"); t = cp.inner_text("#haunt-recv-dialog").lower(); assert "no matching pact" in t and "tampered" not in t, t
         # witness opens the proof: KEPT
         bp.goto(proof); bp.reload()
         expect(bp.locator("#haunt-recv-dialog")).to_be_visible()
