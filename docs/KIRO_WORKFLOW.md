@@ -1,0 +1,13 @@
+# How Kiro was used
+
+Haunted Ledger was built spec-first, using Kiro CLI.
+
+1. **Spec**: `.kiro/specs/haunted-ledger/requirements.md` (functional and non-functional requirements), `design.md` (architecture and the soul/ledger data model) and `tasks.md` (67 checklist items). All 67 tasks are checked off in the file.
+2. **Steering**: `.kiro/steering/design.md` holds the design rules (atmosphere over efficiency, function through theme, accessibility, reduced motion). The code and copy follow it.
+3. **Build**: Kiro CLI ran headless (`kiro-cli chat --no-interactive`) against the spec and steering to produce `index.html`, `style.css` and `app.js`.
+4. **Hook**: `.kiro/hooks/e2e-on-change.kiro.hook` asks the Kiro agent to run the browser E2E test whenever the app files change.
+5. **Verify**: `tests/e2e.py` drives the live app in a real browser (add, overdue sort and flag, persistence, banish, audio toggle, keyboard). `tests/record_demo.py` records the demo video from the same live app.
+
+What the spec did for the result: the overdue sort order, the banishment-then-remove behaviour and the accessibility requirements in the spec are the things `tests/e2e.py` checks, so the spec and the test stay in step.
+
+Not claimed: the design is a single-page app with no backend and no sync. Tasks live in the browser's localStorage only.
