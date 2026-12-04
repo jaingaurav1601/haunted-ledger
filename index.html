@@ -69,6 +69,142 @@
 
     <div class="vignette" id="vignette" aria-hidden="true"></div>
 
+    <!-- ========================================
+         COVEN PANEL
+         ======================================== -->
+    <aside class="coven-panel" id="coven-panel" aria-label="The Coven">
+        <div class="coven-header">
+            <h2 class="coven-title">The Coven</h2>
+            <div class="coven-header-actions">
+                <button id="agent-card-btn" class="coven-btn coven-btn--ghost" aria-label="View agent card">
+                    Agent Card
+                </button>
+                <button id="summon-btn" class="coven-btn coven-btn--primary" aria-label="Summon the Coven to run a round">
+                    Summon the Coven
+                </button>
+            </div>
+        </div>
+
+        <div class="coven-agents" role="list" aria-label="Coven agents">
+            <div class="agent-tile" role="listitem" id="agent-banshee">
+                <span class="agent-sigil" aria-hidden="true">👻</span>
+                <span class="agent-name">Banshee</span>
+                <span class="agent-skill">wail</span>
+                <span class="agent-status" id="banshee-status" aria-live="polite"></span>
+            </div>
+            <div class="agent-tile" role="listitem" id="agent-reaper">
+                <span class="agent-sigil" aria-hidden="true">💀</span>
+                <span class="agent-name">Reaper</span>
+                <span class="agent-skill">rank</span>
+                <span class="agent-status" id="reaper-status" aria-live="polite"></span>
+            </div>
+            <div class="agent-tile" role="listitem" id="agent-medium">
+                <span class="agent-sigil" aria-hidden="true">🕯️</span>
+                <span class="agent-name">Medium</span>
+                <span class="agent-skill">split</span>
+                <span class="agent-status" id="medium-status" aria-live="polite"></span>
+            </div>
+        </div>
+
+        <!-- Seance log -->
+        <section class="seance-log" aria-label="Séance log">
+            <h3 class="seance-log-title">Séance Log</h3>
+            <ul id="seance-log-list" class="seance-log-list" role="log" aria-live="polite" aria-atomic="false"></ul>
+        </section>
+
+        <!-- Medium's rites proposal -->
+        <section class="rites-proposal" id="rites-proposal" aria-label="Proposed rites" hidden>
+            <h3 class="rites-proposal-title">Proposed Rites</h3>
+            <p class="rites-proposal-soul" id="rites-proposal-soul"></p>
+            <ul id="rites-checklist" class="rites-checklist" role="list"></ul>
+            <button id="accept-rites-btn" class="coven-btn coven-btn--primary" aria-label="Accept proposed rites and add them as new souls">
+                Accept Rites
+            </button>
+        </section>
+
+        <p class="coven-disclaimer" aria-label="Protocol note">
+            A2A-style task bus · not full A2A
+        </p>
+    </aside>
+
+    <!-- ========================================
+         AGENT CARD DIALOG
+         ======================================== -->
+    <div id="agent-card-dialog" class="coven-dialog" role="dialog" aria-modal="true" aria-labelledby="agent-card-dialog-title" hidden>
+        <div class="coven-dialog-box">
+            <div class="coven-dialog-header">
+                <h2 id="agent-card-dialog-title" class="coven-dialog-title">Agent Card</h2>
+                <button class="coven-dialog-close" data-closes="agent-card-dialog" aria-label="Close agent card dialog">✕</button>
+            </div>
+            <pre id="agent-card-json" class="agent-card-pre" tabindex="0" aria-label="Agent card JSON"></pre>
+        </div>
+    </div>
+    <div class="coven-dialog-backdrop" id="agent-card-backdrop" hidden></div>
+
+    <!-- ========================================
+         HAUNT SEND DIALOG (R4.1)
+         ======================================== -->
+    <div id="haunt-send-dialog" class="coven-dialog" role="dialog" aria-modal="true"
+         aria-labelledby="haunt-send-dialog-title" hidden>
+        <div class="coven-dialog-box haunt-dialog-box">
+            <div class="coven-dialog-header">
+                <h2 id="haunt-send-dialog-title" class="coven-dialog-title">Send Soul</h2>
+                <button id="haunt-send-close" class="coven-dialog-close" aria-label="Close send dialog">✕</button>
+            </div>
+
+            <p id="haunt-send-fingerprint" class="haunt-fingerprint" aria-live="polite"></p>
+
+            <label class="haunt-label" for="haunt-send-link">Haunt link</label>
+            <textarea id="haunt-send-link" class="haunt-textarea haunt-textarea--link"
+                      readonly aria-label="Haunt link" rows="3"></textarea>
+
+            <div class="haunt-actions">
+                <button id="haunt-send-copy" class="coven-btn coven-btn--ghost" aria-label="Copy haunt link to clipboard">Copy Link</button>
+                <button id="haunt-send-tamper" class="coven-btn coven-btn--ghost haunt-btn--tamper"
+                        aria-label="Open tampered version of this link to demonstrate signature rejection (demo)">Tamper (demo)</button>
+            </div>
+
+            <label class="haunt-label" for="haunt-send-raw">Raw haunt JSON</label>
+            <pre id="haunt-send-raw" class="haunt-pre" tabindex="0" aria-label="Raw haunt JSON" aria-live="polite"></pre>
+
+            <p id="haunt-send-disclaimer" class="haunt-disclaimer">
+                The signature proves the haunt was not altered and identifies the key that signed it — not who the person is. Keys are not shared or revoked anywhere.
+            </p>
+        </div>
+    </div>
+    <div class="coven-dialog-backdrop" id="haunt-send-backdrop" hidden></div>
+
+    <!-- ========================================
+         HAUNT RECEIVED DIALOG (R4.4)
+         ======================================== -->
+    <div id="haunt-recv-dialog" class="coven-dialog" role="dialog" aria-modal="true"
+         aria-labelledby="haunt-recv-dialog-title" hidden>
+        <div class="coven-dialog-box haunt-dialog-box">
+            <div class="coven-dialog-header">
+                <h2 id="haunt-recv-dialog-title" class="coven-dialog-title">Haunt Received</h2>
+                <button id="haunt-recv-close" class="coven-dialog-close" aria-label="Close haunt received dialog">✕</button>
+            </div>
+
+            <!-- Tamper rejection banner (hidden unless tampered) -->
+            <div id="haunt-recv-tampered" class="haunt-tampered-banner" role="alert" hidden>
+                TAMPERED: signature check failed, haunt rejected
+            </div>
+
+            <p id="haunt-recv-status" class="haunt-recv-status"></p>
+            <p id="haunt-recv-body"   class="haunt-recv-body"></p>
+
+            <div class="haunt-actions haunt-actions--recv">
+                <button id="haunt-recv-accept"  class="coven-btn coven-btn--primary"
+                        aria-label="Accept haunt and add soul to your ledger">Accept</button>
+                <button id="haunt-recv-decline" class="coven-btn coven-btn--ghost"
+                        aria-label="Decline haunt">Decline</button>
+            </div>
+        </div>
+    </div>
+    <div class="coven-dialog-backdrop" id="haunt-recv-backdrop" hidden></div>
+
     <script src="app.js"></script>
+    <script src="coven.js"></script>
+    <script src="haunt.js"></script>
 </body>
 </html>
