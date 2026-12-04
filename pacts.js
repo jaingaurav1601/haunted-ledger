@@ -143,6 +143,7 @@
     pactFtypeEl.value = 'Promise';
     pactFurlEl.hidden = true;
     pactFurlEl.value  = '';
+    const _fl = document.getElementById('pact-furl-label'); if (_fl) _fl.hidden = true;
     if (pactShameEl) pactShameEl.checked = false;
 
     // Clamp stake options to current balance
@@ -180,6 +181,7 @@
   // Show/hide charity URL field when forfeit type changes
   pactFtypeEl.addEventListener('change', () => {
     pactFurlEl.hidden = pactFtypeEl.value !== 'Charity pledge';
+    const _fl2 = document.getElementById('pact-furl-label'); if (_fl2) _fl2.hidden = pactFurlEl.hidden;
     if (pactFurlEl.hidden) pactFurlEl.value = '';
   });
 
