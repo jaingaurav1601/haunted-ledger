@@ -88,9 +88,16 @@ haunted-ledger/
 
 ## License
 
-MIT License - Free to use, modify, and distribute.
+MIT License. Copyright (c) 2026 Gaurav Jain. See [LICENSE](LICENSE).
+
+## Demo and tests
+
+- Live: https://jaingaurav1601.github.io/haunted-ledger/
+- Demo video (real screen recording, captions only): https://youtu.be/XeuiTky8tGk
+- E2E test in a real browser: `pip install playwright && playwright install chromium && python tests/e2e.py` (add `http://localhost:8000/` to test a local copy)
+- How Kiro was used: [docs/KIRO_WORKFLOW.md](docs/KIRO_WORKFLOW.md)
 
 ## Credits
 
-Created for the Kiroween Costume Contest 2024.
+Created for the Kiroween 2026 Costume Contest.
 Built with Kiro CLI - AI-powered development assistant.
