@@ -107,6 +107,10 @@
   const pactBackdrop = document.getElementById('pact-backdrop');
   const pactForfeitEl    = document.getElementById('pact-forfeit');
   const pactNameEl       = document.getElementById('pact-name');
+  const pactStakeEl      = document.getElementById('pact-stake');
+  const pactFtypeEl      = document.getElementById('pact-ftype');
+  const pactFurlEl       = document.getElementById('pact-furl');
+  const pactShameEl      = document.getElementById('pact-shame');
   const pactSealBtn      = document.getElementById('pact-seal');
   const pactLinkEl       = document.getElementById('pact-link');
   const pactCopyBtn      = document.getElementById('pact-copy');
@@ -135,6 +139,15 @@
     pactTamperBtn.disabled = true;
     pactSealBtn.disabled  = false;
 
+    // Reset stake/type/url
+    pactFtypeEl.value = 'Promise';
+    pactFurlEl.hidden = true;
+    pactFurlEl.value  = '';
+    if (pactShameEl) pactShameEl.checked = false;
+
+    // Clamp stake options to current balance
+    _refreshStakeOptions();
+
     // Show seal section, hide link section
     document.getElementById('pact-link-section').hidden = true;
 
@@ -147,6 +160,28 @@
       pactFingerprintEl.textContent = `Your ledger fingerprint: ${window.Haunt.getFingerprint()}`;
     });
   }
+
+  function _refreshStakeOptions() {
+    const balance = window.Stakes ? window.Stakes.credits().balance : 100;
+    Array.from(pactStakeEl.options).forEach(opt => {
+      const v = parseInt(opt.value, 10);
+      opt.disabled = v > balance;
+    });
+    // If currently selected value is now disabled, pick highest enabled
+    if (pactStakeEl.options[pactStakeEl.selectedIndex].disabled) {
+      let best = pactStakeEl.options[0];
+      Array.from(pactStakeEl.options).forEach(opt => {
+        if (!opt.disabled) best = opt;
+      });
+      pactStakeEl.value = best.value;
+    }
+  }
+
+  // Show/hide charity URL field when forfeit type changes
+  pactFtypeEl.addEventListener('change', () => {
+    pactFurlEl.hidden = pactFtypeEl.value !== 'Charity pledge';
+    if (pactFurlEl.hidden) pactFurlEl.value = '';
+  });
 
   function closePactDialog() {
     pactDialog.hidden   = true;
@@ -167,6 +202,30 @@
       return;
     }
     pactForfeitEl.setCustomValidity('');
+
+    const forfeitType = pactFtypeEl.value;
+    let forfeitUrl = '';
+    if (forfeitType === 'Charity pledge') {
+      forfeitUrl = pactFurlEl.value.trim();
+      if (forfeitUrl) {
+        let valid = false;
+        try {
+          const u = new URL(forfeitUrl);
+          valid = u.protocol === 'https:';
+        } catch (e) { valid = false; }
+        if (!valid) {
+          pactFurlEl.focus();
+          pactFurlEl.setCustomValidity('URL must start with https://');
+          pactFurlEl.reportValidity();
+          return;
+        }
+        pactFurlEl.setCustomValidity('');
+      }
+    }
+
+    const stake = parseInt(pactStakeEl.value, 10) || 0;
+    const shame = pactShameEl ? pactShameEl.checked : false;
+
     const name = pactNameEl.value.trim();
 
     pactSealBtn.disabled = true;
@@ -175,7 +234,7 @@
 
     try {
       await window.Haunt.getOrCreateKeypair();
-      const payload = window.Haunt.buildPact(_currentPactSoul, forfeit, name);
+      const payload = window.Haunt.buildPact(_currentPactSoul, forfeit, name, stake, forfeitType, forfeitUrl, shame);
       _currentPactPayload = payload;
       const { link } = await window.Haunt.signPayload(payload);
       _currentPactLink = link;
@@ -183,14 +242,23 @@
       pactCopyBtn.disabled   = false;
       pactTamperBtn.disabled = false;
 
+      // Reserve stake credits immediately
+      if (stake > 0 && window.Stakes) {
+        window.Stakes.reserveStake(stake, _currentPactSoul.text, payload.pact.id);
+      }
+
       // Store in mine pacts
       const mine = loadMine();
       mine.push({
-        id:      payload.pact.id,
-        soulId:  String(_currentPactSoul.id),
-        forfeit: payload.pact.forfeit,
-        due:     payload.pact.soul.due,
-        name:    payload.pact.name
+        id:          payload.pact.id,
+        soulId:      String(_currentPactSoul.id),
+        forfeit:     payload.pact.forfeit,
+        due:         payload.pact.soul.due,
+        name:        payload.pact.name,
+        stake:       stake,
+        forfeitType: forfeitType,
+        forfeitUrl:  forfeitUrl,
+        shame:       shame
       });
       saveMine(mine);
 
@@ -296,7 +364,11 @@
         forfeit:     pact.forfeit,
         name:        pact.name || '',
         acceptedAt:  new Date().toISOString(),
-        proof:       null
+        proof:       null,
+        stake:       typeof pact.stake === 'number' ? pact.stake : 0,
+        forfeitType: pact.forfeitType || 'Promise',
+        forfeitUrl:  pact.forfeitUrl  || '',
+        shame:       pact.shame === true
       });
       saveWitnessed(witnessed);
       renderWitnessedPanel();
@@ -483,31 +555,86 @@
     }
 
     const now = new Date();
-    witnessed.forEach(wp => {
+    witnessed.forEach((wp, idx) => {
+      // Settled rows show SETTLED permanently
+      if (wp.settled) {
+        const tr = document.createElement('tr');
+        tr.className = 'pact-row';
+        const dueStr = wp.due ? new Date(wp.due).toLocaleString() : '—';
+        const who    = wp.name || wp.fingerprint;
+        const stakeStr = wp.stake ? `stake ${wp.stake}` : '';
+        const typeStr  = wp.forfeitType || 'Promise';
+        const shameTag = wp.shame ? '<br><span class="pact-shame-tag">shame post agreed</span>' : '';
+        tr.innerHTML = `
+          <td class="pact-cell pact-cell--soul">${escHtml(wp.soul.text)}</td>
+          <td class="pact-cell pact-cell--who">${escHtml(who)}</td>
+          <td class="pact-cell pact-cell--due">${escHtml(dueStr)}</td>
+          <td class="pact-cell pact-cell--status">
+            <span class="pact-status pact-status--settled">SETTLED</span>
+            ${stakeStr ? `<br><span class="pact-stake-note">${escHtml(stakeStr)}</span>` : ''}
+            <br><span class="pact-type-note">${escHtml(typeStr)}</span>
+            ${shameTag}
+          </td>
+        `;
+        tbody.appendChild(tr);
+        return;
+      }
+
       const st = status(wp, now);
       const tr = document.createElement('tr');
       tr.className = 'pact-row';
 
-      const dueStr = wp.due ? new Date(wp.due).toLocaleString() : '—';
-      const who    = wp.name || wp.fingerprint;
+      const dueStr  = wp.due ? new Date(wp.due).toLocaleString() : '—';
+      const who     = wp.name || wp.fingerprint;
+      const stake   = typeof wp.stake === 'number' ? wp.stake : 0;
+      const ftype   = wp.forfeitType || 'Promise';
+      const furl    = wp.forfeitUrl  || '';
+      const stakeStr = stake > 0 ? `stake ${stake}` : '';
 
       let statusHtml = `<span class="pact-status pact-status--${st.toLowerCase().replace(' ', '-')}">${st}</span>`;
       let extraHtml  = '';
+
       if (st === 'BROKEN') {
-        extraHtml = `<br><span class="pact-broken-note">${escHtml(who)} owes: ${escHtml(wp.forfeit)}</span>`;
+        // Charity pledge with URL: show link
+        if (ftype === 'Charity pledge' && furl) {
+          extraHtml  = `<br><span class="pact-broken-note">${escHtml(who)} owes: ${escHtml(wp.forfeit)}</span>`;
+          extraHtml += `<br><a class="pact-charity-link" href="${escHtml(furl)}" target="_blank" rel="noopener noreferrer">Open charity page</a>`;
+        } else {
+          extraHtml = `<br><span class="pact-broken-note">${escHtml(who)} owes: ${escHtml(wp.forfeit)}</span>`;
+        }
+        // Mark settled button
+        extraHtml += `<br><button class="pact-settle coven-btn coven-btn--ghost" data-idx="${idx}" aria-label="Mark this pact as settled">Mark settled</button>`;
+        extraHtml += `<br><span class="pact-honest-note">The pledge is between friends. Donations happen on the charity's own site.</span>`;
       }
       if (st === 'PENDING') {
         const timeLeft = _timeLeft(wp.due);
         extraHtml = `<br><span class="pact-pending-note">${timeLeft}</span>`;
       }
 
+      const stakeHtml = stakeStr ? `<br><span class="pact-stake-note">${escHtml(stakeStr)}</span>` : '';
+      const typeHtml  = `<br><span class="pact-type-note">${escHtml(ftype)}</span>`;
+      const shameHtml = wp.shame ? `<br><span class="pact-shame-tag">shame post agreed</span>` : '';
+
       tr.innerHTML = `
         <td class="pact-cell pact-cell--soul">${escHtml(wp.soul.text)}</td>
         <td class="pact-cell pact-cell--who">${escHtml(who)}</td>
         <td class="pact-cell pact-cell--due">${escHtml(dueStr)}</td>
-        <td class="pact-cell pact-cell--status">${statusHtml}${extraHtml}</td>
+        <td class="pact-cell pact-cell--status">${statusHtml}${stakeHtml}${typeHtml}${shameHtml}${extraHtml}</td>
       `;
       tbody.appendChild(tr);
+    });
+
+    // Bind settle buttons
+    tbody.querySelectorAll('.pact-settle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const i = parseInt(btn.getAttribute('data-idx'), 10);
+        const list = loadWitnessed();
+        if (list[i]) {
+          list[i].settled = true;
+          saveWitnessed(list);
+          renderWitnessedPanel();
+        }
+      });
     });
   }
 
