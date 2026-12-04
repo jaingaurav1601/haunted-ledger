@@ -216,6 +216,29 @@
 
             <p id="pact-fingerprint" class="haunt-fingerprint" aria-live="polite"></p>
 
+            <label class="haunt-label" for="pact-stake">Stake (soul credits)</label>
+            <select id="pact-stake" class="pact-input pact-select"
+                    aria-label="Soul credit stake (0 means no stake)">
+                <option value="0">0 — none</option>
+                <option value="10" selected>10 credits</option>
+                <option value="25">25 credits</option>
+                <option value="50">50 credits</option>
+            </select>
+
+            <label class="haunt-label" for="pact-ftype">Forfeit type</label>
+            <select id="pact-ftype" class="pact-input pact-select"
+                    aria-label="Forfeit type">
+                <option value="Promise" selected>Promise</option>
+                <option value="Savings pledge">Savings pledge</option>
+                <option value="Charity pledge">Charity pledge</option>
+            </select>
+
+            <label class="haunt-label" for="pact-furl" id="pact-furl-label">Charity donation URL (https required)</label>
+            <input type="url" id="pact-furl" class="pact-input" hidden
+                   placeholder="https://charity.example/donate"
+                   aria-label="Charity donation page URL (https required)"
+                   aria-labelledby="pact-furl-label">
+
             <label class="haunt-label" for="pact-forfeit">Forfeit <span class="pact-required" aria-hidden="true">*</span></label>
             <input type="text" id="pact-forfeit" class="pact-input"
                    maxlength="80" placeholder="e.g. I buy the coffee"
@@ -225,6 +248,11 @@
             <input type="text" id="pact-name" class="pact-input"
                    maxlength="30" placeholder="e.g. Alice"
                    aria-label="Your name (optional, max 30 characters)">
+
+            <label class="haunt-label pact-shame-label" for="pact-shame">
+                <input type="checkbox" id="pact-shame" class="pact-shame-check">
+                Shame post if I break this
+            </label>
 
             <button id="pact-seal" class="coven-btn coven-btn--primary"
                     aria-label="Seal the pact and generate a signed link">
@@ -281,6 +309,16 @@
     <!-- ========================================
          PACTS WITNESSED PANEL (R5, R10)
          ======================================== -->
+    <!-- ========================================
+         CREDITS METER (R1)
+         ======================================== -->
+    <div class="credits-meter-wrap" aria-label="Soul credits meter">
+        <span id="credits-meter" class="credits-meter" aria-live="polite" aria-atomic="true">Soul credits: 100</span>
+    </div>
+    <p class="credits-honest" aria-label="Soul credits disclaimer">
+        Soul credits are points in this app. No money moves.
+    </p>
+
     <section id="pacts-panel" class="pacts-panel" aria-label="Pacts I witness">
         <h2 class="pacts-title">Pacts I Witness</h2>
         <table class="pacts-table" aria-label="Witnessed pacts">
@@ -304,5 +342,6 @@
     <script src="coven.js"></script>
     <script src="haunt.js"></script>
     <script src="pacts.js"></script>
+    <script src="stakes.js"></script>
 </body>
 </html>
