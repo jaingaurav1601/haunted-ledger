@@ -1449,6 +1449,339 @@ body {
     margin-top: 0.3rem;
 }
 
+/* ========================================
+   CREDITS METER (R1)
+   ======================================== */
+
+.credits-meter-wrap {
+    max-width: 760px;
+    margin: 1.5rem auto 0.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 1.5rem;
+}
+
+.credits-meter {
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--color-amber);
+    background: rgba(45, 27, 78, 0.5);
+    border: 1px solid rgba(255, 157, 61, 0.35);
+    border-radius: 20px;
+    padding: 0.3rem 0.9rem;
+    letter-spacing: 0.04em;
+    text-shadow: 0 0 6px rgba(255, 157, 61, 0.4);
+    transition: color 0.4s ease;
+}
+
+.credits-honest {
+    max-width: 760px;
+    margin: 0 auto 0.5rem;
+    padding: 0 1.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--color-ghost-white);
+    opacity: 0.35;
+    letter-spacing: 0.04em;
+}
+
+/* ========================================
+   PACT DIALOG — stake & forfeit-type extras (R2)
+   ======================================== */
+
+/* Styled <select> inside the pact dialog */
+.pact-select {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23e8dcd4' fill-opacity='.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.65rem center;
+    padding-right: 2rem;
+    cursor: pointer;
+}
+
+.pact-select:focus {
+    outline: 2px solid var(--color-amber);
+    outline-offset: 2px;
+}
+
+/* Shame checkbox row */
+.pact-shame-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-family: var(--font-serif);
+    color: var(--color-ghost-white);
+    opacity: 0.75;
+}
+
+.pact-shame-check {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--color-ember);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+/* ========================================
+   WITNESS PANEL — stake, type, shame, settle (R3)
+   ======================================== */
+
+.pact-stake-note,
+.pact-type-note {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--color-ghost-white);
+    opacity: 0.55;
+    display: inline-block;
+}
+
+.pact-stake-note {
+    color: var(--color-amber);
+    opacity: 0.75;
+}
+
+/* SETTLED status badge */
+.pact-status--settled {
+    background: rgba(100, 100, 120, 0.25);
+    color: var(--color-ghost-white);
+    border: 1px solid rgba(100, 100, 120, 0.4);
+    opacity: 0.6;
+}
+
+/* Charity donation link in BROKEN row */
+.pact-charity-link {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--color-amber);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    transition: color 0.2s ease;
+}
+
+.pact-charity-link:hover,
+.pact-charity-link:focus-visible {
+    color: var(--color-ember);
+    outline: 2px solid var(--color-amber);
+    outline-offset: 2px;
+}
+
+/* Mark settled button */
+.pact-settle {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.65rem;
+    margin-top: 0.25rem;
+    color: var(--color-ghost-white);
+    border-color: rgba(100, 100, 120, 0.5);
+    opacity: 0.7;
+    transition: opacity 0.2s ease, background 0.2s ease;
+}
+
+.pact-settle:hover,
+.pact-settle:focus-visible {
+    opacity: 1;
+    background: rgba(100, 100, 120, 0.2);
+    outline: 2px solid var(--color-amber);
+    outline-offset: 2px;
+}
+
+/* Honest disclaimer inside BROKEN row */
+.pact-honest-note {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--color-ghost-white);
+    opacity: 0.35;
+    display: block;
+    margin-top: 0.3rem;
+    line-height: 1.4;
+}
+
+/* Shame tag inside witness row */
+.pact-shame-tag {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--color-ember);
+    opacity: 0.75;
+    font-style: italic;
+}
+
+/* ========================================
+   ESCALATION — haunt-2, haunt-3, restless-ghost (R5–R6)
+   ======================================== */
+
+/* Level 2: candle flicker (<1 h to deadline) */
+.haunt-2 {
+    animation: haunt-flicker 1.4s infinite;
+    border-color: var(--color-amber) !important;
+}
+
+@keyframes haunt-flicker {
+    0%, 100% { opacity: 1; box-shadow: none; }
+    15%       { opacity: 0.88; }
+    16%       { opacity: 1; }
+    50%       { opacity: 0.92; box-shadow: 0 0 8px rgba(255, 157, 61, 0.35); }
+    80%       { opacity: 0.95; }
+    81%       { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .haunt-2 {
+        animation: none;
+        box-shadow: 0 0 0 2px var(--color-amber);
+    }
+}
+
+/* Level 3: shake (overdue) */
+.haunt-3 {
+    animation: haunt-shake 0.5s infinite;
+    border-color: var(--color-ember) !important;
+}
+
+@keyframes haunt-shake {
+    0%, 100% { transform: translateX(0); }
+    20%       { transform: translateX(-3px); }
+    40%       { transform: translateX(3px); }
+    60%       { transform: translateX(-2px); }
+    80%       { transform: translateX(2px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .haunt-3 {
+        animation: none;
+        box-shadow: 0 0 0 2px var(--color-ember);
+    }
+}
+
+/* Level 4: restless ghost — dark vignette border */
+.restless-ghost {
+    border-color: #6a0080 !important;
+    box-shadow: 0 0 18px rgba(100, 0, 100, 0.55),
+                inset 0 0 12px rgba(80, 0, 80, 0.3);
+    animation: restless-pulse 2s infinite;
+}
+
+@keyframes restless-pulse {
+    0%, 100% { box-shadow: 0 0 18px rgba(100, 0, 100, 0.55), inset 0 0 12px rgba(80, 0, 80, 0.3); }
+    50%       { box-shadow: 0 0 32px rgba(130, 0, 130, 0.75), inset 0 0 20px rgba(100, 0, 100, 0.5); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .restless-ghost {
+        animation: none;
+        box-shadow: 0 0 0 3px #6a0080;
+    }
+}
+
+/* Haunt level label (shown inside soul-content) */
+.haunt-level-label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-ember);
+    margin-top: 0.25rem;
+    opacity: 0.85;
+}
+
+/* "Restless ghost" note text (level 4) */
+.restless-ghost-note {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: 0.78rem;
+    font-style: italic;
+    color: #c060d8;
+    margin-top: 0.25rem;
+    letter-spacing: 0.04em;
+}
+
+/* "Lay it to rest" dismiss button (level 4) */
+.ghost-rest {
+    font-size: 0.78rem;
+    padding: 0.3rem 0.7rem;
+    color: #c060d8;
+    border-color: #6a0080;
+    flex-shrink: 0;
+}
+
+.ghost-rest:hover,
+.ghost-rest:focus-visible {
+    background: rgba(106, 0, 128, 0.15);
+    box-shadow: 0 0 10px rgba(106, 0, 128, 0.4);
+    outline: 2px solid #c060d8;
+    outline-offset: 2px;
+}
+
+/* ========================================
+   SHAME LINKS (R9)
+   ======================================== */
+
+.shame-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-top: 0.5rem;
+    padding: 0.5rem 0.6rem;
+    background: rgba(196, 74, 42, 0.1);
+    border: 1px solid rgba(196, 74, 42, 0.3);
+    border-radius: 5px;
+}
+
+.shame-x,
+.shame-wa {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.3rem 0.7rem;
+    border-radius: 4px;
+    text-decoration: none;
+    text-align: center;
+    letter-spacing: 0.03em;
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+    display: inline-block;
+}
+
+.shame-x {
+    background: rgba(0, 0, 0, 0.5);
+    color: var(--color-ghost-white);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.shame-x:hover,
+.shame-x:focus-visible {
+    background: rgba(0, 0, 0, 0.75);
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.15);
+    outline: 2px solid var(--color-amber);
+    outline-offset: 2px;
+}
+
+.shame-wa {
+    background: rgba(37, 155, 56, 0.25);
+    color: #7ecf6e;
+    border: 1px solid rgba(37, 155, 56, 0.4);
+}
+
+.shame-wa:hover,
+.shame-wa:focus-visible {
+    background: rgba(37, 155, 56, 0.4);
+    box-shadow: 0 0 8px rgba(37, 155, 56, 0.3);
+    outline: 2px solid #7ecf6e;
+    outline-offset: 2px;
+}
+
+.shame-note {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: var(--color-ghost-white);
+    opacity: 0.35;
+    line-height: 1.4;
+}
+
 /* Panel honest-label footer (R10) */
 .pacts-footer {
     font-family: var(--font-mono);
@@ -1487,3 +1820,10 @@ body {
         display: none;
     }
 }
+
+/* v4 layout fix: shame links on their own full-width line under the row */
+.soul-item { flex-wrap: wrap; }
+.soul-item .shame-links { flex: 1 1 100%; flex-direction: row; flex-wrap: wrap; align-items: center; }
+.soul-item .shame-links .shame-note { flex: 1 1 100%; }
+#credits-meter { position: fixed; top: 14px; left: 14px; z-index: 30; }
+.soul-item .shame-links .shame-note { color: #5a2a1a; font-size: 0.75rem; }
