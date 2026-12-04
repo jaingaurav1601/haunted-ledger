@@ -249,6 +249,14 @@
                    maxlength="30" placeholder="e.g. Alice"
                    aria-label="Your name (optional, max 30 characters)">
 
+            <label class="haunt-label" for="pact-kind">Pact type</label>
+            <select id="pact-kind" class="pact-input" aria-label="Pact type">
+                <option value="task">Task (tick it done)</option>
+                <option value="run">Run (escape the ghost)</option>
+            </select>
+            <input type="number" id="pact-steps" class="pact-input" min="10" max="500" value="30" hidden
+                   aria-label="Target steps (10 to 500)">
+
             <label class="haunt-label pact-shame-label" for="pact-shame">
                 <input type="checkbox" id="pact-shame" class="pact-shame-check">
                 Shame post if I break this
@@ -343,5 +351,6 @@
     <script src="haunt.js"></script>
     <script src="pacts.js"></script>
     <script src="stakes.js"></script>
+    <script src="run.js"></script>
 </body>
 </html>
