@@ -20,3 +20,6 @@ Spec first in `.kiro/specs/blood-pacts/` (requirements R1-R12, design, tasks). K
 
 ## v4: Stakes
 Spec in `.kiro/specs/stakes/` (R1-R9). Kiro CLI built it in four headless passes. `tests/e2e_stakes.py` found two bugs I fixed by hand: the shame post quoted the forfeit instead of the task, and rows re-rendered without the haunt level.
+
+## Run Pact
+Spec in `.kiro/specs/run-pact/` (R1-R9), written before the code. `tests/e2e_run.py` covers seal, guard, caught, escape, witness line, the simulate hook and the missed-deadline penalties.
