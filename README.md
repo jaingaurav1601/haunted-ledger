@@ -31,6 +31,18 @@ Your to-do list is dead. Let's haunt it back to life.
 - The task bus is A2A-flavoured, not a full implementation of the A2A protocol or a network transport.
 - The key is generated per browser and kept locally. The fingerprint proves the soul was not changed in transit, not who the sender is.
 
+## Blood Pacts: an accountability pact with a friend
+
+Procrastination is easiest when only you can see the task. A commitment with a witness, a deadline and a forfeit you agreed in advance raises follow-through: commitment contracts helped smokers quit in a randomized trial ([Gine, Karlan and Zinman 2010](https://www.aeaweb.org/articles?id=10.1257%2Fapp.2.4.213), a modest effect, and a different problem from to-do lists). Blood Pacts bring that idea to the ledger with no server.
+
+1. Give a soul a deadline, press **Pact**, write a forfeit ("I buy the coffee"). The ledger signs a pact link.
+2. Your friend opens it in their ledger, sees it verified, and presses **Witness this pact**. It appears in their "Pacts I witness" list with a countdown.
+3. Finish the soul and a **Send proof** link appears. When your friend opens it, the pact turns **KEPT** (or **KEPT LATE**).
+4. If the deadline passes with no proof, the friend's list flips to **BROKEN** and shows who owes what. Banshee logs it in the Seance log.
+5. Edited pact or proof links are rejected as tampered. A proof for a pact the ledger never saw says "No matching pact".
+
+Honest limits: no server, so a witness only learns something when a link is opened. BROKEN is judged by the witness's own clock. The forfeit is a promise between friends and is not enforced. A signature shows the same ledger key signed, not a real-world identity. Tested in `tests/e2e_pacts.py` with three browser contexts and a shifted clock.
+
 ## Usage
 
 Simply open `index.html` in a modern web browser. No build step or server required.
@@ -91,6 +103,7 @@ haunted-ledger/
 ├── app.js              # Application logic and effects
 ├── coven.js            # Agents and task bus
 ├── haunt.js            # Signing, send and receive dialogs
+├── pacts.js            # Blood Pacts
 ├── agent-card.json     # Agent card
 ├── tests/              # E2E tests
 ├── README.md           # This file
@@ -112,7 +125,7 @@ MIT License. Copyright (c) 2026 Gaurav Jain. See [LICENSE](LICENSE).
 
 - Live: https://jaingaurav1601.github.io/haunted-ledger/
 - Demo video (real screen recording, captions only): https://youtu.be/XeuiTky8tGk
-- E2E test in a real browser: `pip install playwright && playwright install chromium && python tests/e2e.py` and `python tests/e2e_coven.py` (add `http://localhost:8000/` to test a local copy)
+- E2E test in a real browser: `pip install playwright && playwright install chromium && python tests/e2e.py` and `python tests/e2e_coven.py` and `python tests/e2e_pacts.py` (add `http://localhost:8000/` to test a local copy)
 - How Kiro was used: [docs/KIRO_WORKFLOW.md](docs/KIRO_WORKFLOW.md)
 
 ## Credits
