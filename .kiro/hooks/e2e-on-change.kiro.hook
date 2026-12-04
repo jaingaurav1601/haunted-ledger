@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Run browser E2E when the ledger changes",
+  "description": "After app.js, style.css or index.html is edited, run the Playwright end-to-end test and report any failing step.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["app.js", "style.css", "index.html"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Run `python tests/e2e.py` against the local build. If a step fails, fix the code that caused it and keep the haunted design principles in .kiro/steering/design.md intact."
+  }
+}
