@@ -11,3 +11,6 @@ Haunted Ledger was built spec-first, using Kiro CLI.
 What the spec did for the result: the overdue sort order, the banishment-then-remove behaviour and the accessibility requirements in the spec are the things `tests/e2e.py` checks, so the spec and the test stay in step.
 
 Not claimed: the design is a single-page app with no backend and no sync. Tasks live in the browser's localStorage only.
+
+## v2: The Coven
+Written spec-first in `.kiro/specs/the-coven/` (requirements, design, tasks). Kiro CLI ran headless against that spec in two passes: tasks 1-6 (ledger API, agents, task bus, agent card), then tasks 7-10 (signing, send and receive dialogs, accessibility). The E2E test `tests/e2e_coven.py` caught two real bugs (haunted-by tag was stored but not shown; summon enabled on an empty ledger), which were fixed by hand. The hook in `.kiro/hooks/` reruns E2E on change.
