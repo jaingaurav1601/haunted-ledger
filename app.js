@@ -299,11 +299,14 @@
         const minutes = Math.floor(diff / (1000 * 60));
         
         if (diff < 0) {
-            const absDays = Math.abs(days);
-            const absHours = Math.abs(hours);
-            if (absDays > 0) return `${absDays} day${absDays !== 1 ? 's' : ''} overdue`;
-            if (absHours > 0) return `${absHours} hour${absHours !== 1 ? 's' : ''} overdue`;
-            return 'Overdue';
+            const over = -diff;
+            const oDays = Math.floor(over / 86400000);
+            const oHours = Math.floor(over / 3600000);
+            const oMin = Math.floor(over / 60000);
+            if (oDays > 0) return `${oDays} day${oDays !== 1 ? 's' : ''} overdue`;
+            if (oHours > 0) return `${oHours} hour${oHours !== 1 ? 's' : ''} overdue`;
+            if (oMin > 0) return `${oMin} minute${oMin !== 1 ? 's' : ''} overdue`;
+            return 'Just overdue';
         }
         
         if (days > 1) return `in ${days} days`;
