@@ -1827,3 +1827,7 @@ body {
 .soul-item .shame-links .shame-note { flex: 1 1 100%; }
 #credits-meter { position: fixed; top: 14px; left: 14px; z-index: 30; }
 .soul-item .shame-links .shame-note { color: #5a2a1a; font-size: 0.75rem; }
+
+#credits-meter.draining { color: #ff5a3c; animation: drainpulse 0.35s ease-in-out 4; }
+@keyframes drainpulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); box-shadow: 0 0 14px #ff3b1f; } }
+@media (prefers-reduced-motion: reduce) { #credits-meter.draining { animation: none; } }
