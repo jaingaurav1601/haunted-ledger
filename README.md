@@ -43,6 +43,17 @@ Procrastination is easiest when only you can see the task. A commitment with a w
 
 Honest limits: no server, so a witness only learns something when a link is opened. BROKEN is judged by the witness's own clock. The forfeit is a promise between friends and is not enforced. A signature shows the same ledger key signed, not a real-world identity. Tested in `tests/e2e_pacts.py` with three browser contexts and a shifted clock.
 
+## v4: Stakes, pledges and the shame post
+
+Blood Pacts now have real consequences, and still no money moves.
+
+- **Soul credits**: every ledger starts with 100 credits (points in this app, kept in your browser). Sealing a pact stakes 10, 25 or 50. Finish on time and the stake comes back. Miss the deadline and it drains. Judged on your own clock.
+- **Forfeit types**: a promise, a savings pledge ("I move 500 to my holiday fund") or a charity pledge with a link to the charity's own donation page (https only). The witness sees the stake and the pledge, and can tick **Mark settled** when the friend has followed through.
+- **Shame post (opt-in)**: tick "Shame post if I break this" when you seal. If the pact breaks, the broken row shows "Post my shame" links that open a pre-filled X or WhatsApp message. Nothing is posted by this app and it holds no tokens: you decide whether to press Post there.
+- **Escalating haunting**: haunt level 0 to 4 as the deadline nears: whispers, candle flicker, shaking row and the page title flips once overdue, and a "Restless ghost" once the pact breaks, until you lay it to rest. All animation is off under reduced-motion.
+
+Honest limits: credits are not money and nobody collects them. The savings and charity pledges are promises between friends, and donations happen on the charity's own site. Tested in `tests/e2e_stakes.py` (clock shift, three browser contexts).
+
 ## Usage
 
 Simply open `index.html` in a modern web browser. No build step or server required.
@@ -104,6 +115,7 @@ haunted-ledger/
 ├── coven.js            # Agents and task bus
 ├── haunt.js            # Signing, send and receive dialogs
 ├── pacts.js            # Blood Pacts
+├── stakes.js           # Soul credits, escalation, shame post links
 ├── agent-card.json     # Agent card
 ├── tests/              # E2E tests
 ├── README.md           # This file
@@ -125,7 +137,7 @@ MIT License. Copyright (c) 2026 Gaurav Jain. See [LICENSE](LICENSE).
 
 - Live: https://jaingaurav1601.github.io/haunted-ledger/
 - Demo video (real screen recording, captions only): https://youtu.be/XeuiTky8tGk
-- E2E test in a real browser: `pip install playwright && playwright install chromium && python tests/e2e.py` and `python tests/e2e_coven.py` and `python tests/e2e_pacts.py` (add `http://localhost:8000/` to test a local copy)
+- E2E test in a real browser: `pip install playwright && playwright install chromium && python tests/e2e.py` and `python tests/e2e_coven.py` and `python tests/e2e_pacts.py` and `python tests/e2e_stakes.py` (add `http://localhost:8000/` to test a local copy)
 - How Kiro was used: [docs/KIRO_WORKFLOW.md](docs/KIRO_WORKFLOW.md)
 
 ## Credits
