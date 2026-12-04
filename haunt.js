@@ -101,19 +101,12 @@
   }
 
   // ──────────────────────────────────────────────────────────
-  // Sign a haunt payload (R4.3)
+  // Sign any payload — the core signing primitive (R4.3)
   // ──────────────────────────────────────────────────────────
 
-  async function signHaunt(soul) {
-    const { privateKey, publicJwk } = await getOrCreateKeypair();
-
-    const payload = {
-      v: 1,
-      soul: { text: soul.text, due: soul.dueAt || null },
-      from: _fingerprint,
-      ts: new Date().toISOString(),
-      nonce: base64urlEncode(crypto.getRandomValues(new Uint8Array(12)).buffer)
-    };
+  async function signPayload(payload) {
+    await getOrCreateKeypair();
+    const { privateKey, publicJwk } = _keypair;
 
     const canonical = canonicalJSON(payload);
     const encoded = new TextEncoder().encode(canonical);
@@ -128,6 +121,50 @@
     const link = window.location.href.split('#')[0] + '#haunt=' + base64urlEncode(new TextEncoder().encode(envelopeJson).buffer);
 
     return { envelope, link };
+  }
+
+  // Sign a haunt payload (legacy wrapper kept for internal use)
+  async function signHaunt(soul) {
+    await getOrCreateKeypair();
+    const payload = {
+      v: 1,
+      soul: { text: soul.text, due: soul.dueAt || null },
+      from: _fingerprint,
+      ts: new Date().toISOString(),
+      nonce: base64urlEncode(crypto.getRandomValues(new Uint8Array(12)).buffer)
+    };
+    return signPayload(payload);
+  }
+
+  // Build a pact payload
+  function buildPact(soul, forfeit, name) {
+    const id = base64urlEncode(crypto.getRandomValues(new Uint8Array(16)).buffer);
+    return {
+      v: 1,
+      type: 'pact',
+      pact: {
+        id,
+        soul: { text: soul.text, due: soul.dueAt || null },
+        forfeit,
+        name: name || ''
+      },
+      from: _fingerprint,
+      ts: new Date().toISOString(),
+      nonce: base64urlEncode(crypto.getRandomValues(new Uint8Array(12)).buffer)
+    };
+  }
+
+  // Build a proof payload
+  function buildProof(pact, completedAt) {
+    return {
+      v: 1,
+      type: 'proof',
+      pact: { id: pact.id },
+      completedAt: completedAt || new Date().toISOString(),
+      from: _fingerprint,
+      ts: new Date().toISOString(),
+      nonce: base64urlEncode(crypto.getRandomValues(new Uint8Array(12)).buffer)
+    };
   }
 
   // ──────────────────────────────────────────────────────────
@@ -388,15 +425,39 @@
     }
 
     const result = await verifyHaunt(envelope);
-    if (result.ok) {
-      openRecvDialog({
-        ok: true,
-        fingerprint: result.fingerprint,
-        soul: envelope.payload && envelope.payload.soul
-      });
-    } else {
+    const ptype = (envelope.payload && envelope.payload.type) || 'haunt';
+
+    if (!result.ok) {
+      // Pact and proof use the same tamper message as haunts
       openRecvDialog({ ok: false, reason: result.reason });
+      return;
     }
+
+    if (ptype === 'pact') {
+      // Delegate to Pacts module if loaded
+      if (window.Pacts && window.Pacts.receiveEnvelope) {
+        window.Pacts.receiveEnvelope(envelope, result.fingerprint);
+      } else {
+        openRecvDialog({ ok: false, reason: 'signature check failed' });
+      }
+      return;
+    }
+
+    if (ptype === 'proof') {
+      if (window.Pacts && window.Pacts.receiveProofEnvelope) {
+        window.Pacts.receiveProofEnvelope(envelope, result.fingerprint);
+      } else {
+        openRecvDialog({ ok: false, reason: 'signature check failed' });
+      }
+      return;
+    }
+
+    // Default: legacy haunt
+    openRecvDialog({
+      ok: true,
+      fingerprint: result.fingerprint,
+      soul: envelope.payload && envelope.payload.soul
+    });
   }
 
   // ──────────────────────────────────────────────────────────
@@ -440,6 +501,25 @@
     // Initial pass
     syncSendButtons();
   }
+
+  // ──────────────────────────────────────────────────────────
+  // Public API for pacts.js
+  // ──────────────────────────────────────────────────────────
+
+  window.Haunt = {
+    signPayload,
+    buildPact,
+    buildProof,
+    verifyHaunt,
+    getOrCreateKeypair,
+    getFingerprint() { return _fingerprint; },
+    base64urlEncode,
+    base64urlDecode,
+    canonicalJSON,
+    openRecvDialog,       // used for tamper/no-match messages
+    trapFocus,
+    releaseFocus
+  };
 
   // ──────────────────────────────────────────────────────────
   // Boot: check hash, initialise keypair
