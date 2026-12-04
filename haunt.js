@@ -137,7 +137,7 @@
   }
 
   // Build a pact payload
-  function buildPact(soul, forfeit, name) {
+  function buildPact(soul, forfeit, name, stake, forfeitType, forfeitUrl, shame) {
     const id = base64urlEncode(crypto.getRandomValues(new Uint8Array(16)).buffer);
     return {
       v: 1,
@@ -146,7 +146,11 @@
         id,
         soul: { text: soul.text, due: soul.dueAt || null },
         forfeit,
-        name: name || ''
+        name:        name        || '',
+        stake:       typeof stake === 'number' ? stake : 0,
+        forfeitType: forfeitType || 'Promise',
+        forfeitUrl:  forfeitUrl  || '',
+        shame:       shame       === true
       },
       from: _fingerprint,
       ts: new Date().toISOString(),
