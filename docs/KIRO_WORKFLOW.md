@@ -17,3 +17,6 @@ Written spec-first in `.kiro/specs/the-coven/` (requirements, design, tasks). Ki
 
 ## v3: Blood Pacts
 Spec first in `.kiro/specs/blood-pacts/` (requirements R1-R12, design, tasks). Kiro CLI implemented tasks 1-7 in two headless passes. I wrote `tests/e2e_pacts.py` (owner, witness with a shifted clock, and a stranger) and fixed one gap it found: the Banshee did not log broken pacts in the Seance log.
+
+## v4: Stakes
+Spec in `.kiro/specs/stakes/` (R1-R9). Kiro CLI built it in four headless passes. `tests/e2e_stakes.py` found two bugs I fixed by hand: the shame post quoted the forfeit instead of the task, and rows re-rendered without the haunt level.
