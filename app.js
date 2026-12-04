@@ -161,6 +161,9 @@
         const soulElement = document.querySelector(`[data-soul-id="${id}"]`);
         if (!soulElement) return;
         
+        // Notify onComplete listeners before banishing
+        _onCompleteListeners.forEach(cb => { try { cb(soul); } catch(e) {} });
+
         // Create banish effect
         soulElement.classList.add('banishing');
         createBanishParticles(soulElement);
@@ -256,6 +259,13 @@
                 tagEl.className = 'soul-tag';
                 tagEl.textContent = soul.tag;
                 content.appendChild(tagEl);
+            }
+            
+            if (soul.pactId) {
+                const pactTagEl = document.createElement('div');
+                pactTagEl.className = 'soul-tag soul-tag--pact';
+                pactTagEl.textContent = '🩸 pact sealed';
+                content.appendChild(pactTagEl);
             }
             
             if (soul.dueAt) {
@@ -608,6 +618,7 @@
     // ========================================
 
     const _onChangeListeners = [];
+    const _onCompleteListeners = [];
 
     function _notifyChange() {
         _onChangeListeners.forEach(cb => { try { cb(souls); } catch(e) {} });
@@ -665,6 +676,20 @@
         /** Registers a callback invoked whenever the souls array changes. */
         onChange(cb) {
             if (typeof cb === 'function') _onChangeListeners.push(cb);
+        },
+
+        /** Registers a callback invoked when a soul is checked off (before banish). */
+        onComplete(cb) {
+            if (typeof cb === 'function') _onCompleteListeners.push(cb);
+        },
+
+        /** Sets the pactId on a soul by id and re-renders. */
+        setSoulPactId(soulId, pactId) {
+            const soul = souls.find(s => String(s.id) === String(soulId));
+            if (!soul) return;
+            soul.pactId = pactId;
+            saveSouls();
+            renderSouls();
         },
 
         /** Sets the whisper text to an arbitrary message. */
