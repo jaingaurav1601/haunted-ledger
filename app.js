@@ -251,6 +251,13 @@
             
             content.appendChild(text);
             
+            if (soul.tag) {
+                const tagEl = document.createElement('div');
+                tagEl.className = 'soul-tag';
+                tagEl.textContent = soul.tag;
+                content.appendChild(tagEl);
+            }
+            
             if (soul.dueAt) {
                 const due = document.createElement('div');
                 due.className = 'soul-due';
@@ -595,6 +602,81 @@
             enableAudio();
         }
     }
+
+    // ========================================
+    // PUBLIC API  (window.HauntedLedger)
+    // ========================================
+
+    const _onChangeListeners = [];
+
+    function _notifyChange() {
+        _onChangeListeners.forEach(cb => { try { cb(souls); } catch(e) {} });
+    }
+
+    // Wrap every mutating call so external listeners are notified.
+    const _origSave = saveSouls;
+    saveSouls = function() {
+        _origSave();
+        _notifyChange();
+    };
+
+    window.HauntedLedger = {
+        /** Returns a shallow copy of the souls array. */
+        getSouls() {
+            return souls.slice();
+        },
+
+        /** Reorders the souls array to match the given id sequence, then re-renders. */
+        setOrder(ids) {
+            const map = new Map(souls.map(s => [s.id, s]));
+            const ordered = ids.map(id => map.get(id)).filter(Boolean);
+            // Append any souls not in the ids list at the end.
+            const rest = souls.filter(s => !ids.includes(s.id));
+            souls = [...ordered, ...rest];
+            saveSouls();
+            renderSouls();
+            updateWhisper();
+        },
+
+        /** Adds a new soul. Returns the created soul object. */
+        addSoul({ text, due, tag } = {}) {
+            if (!text || !text.trim()) return null;
+            let dueAt = null;
+            if (due) {
+                const d = new Date(due);
+                if (!isNaN(d)) dueAt = d.toISOString();
+            }
+            const soul = {
+                id: Date.now() + Math.random(),
+                text: text.trim(),
+                completed: false,
+                createdAt: new Date().toISOString(),
+                dueAt,
+                tag: tag || null
+            };
+            souls.push(soul);
+            saveSouls();
+            renderSouls();
+            updateWhisper();
+            checkOverdueSouls();
+            return soul;
+        },
+
+        /** Registers a callback invoked whenever the souls array changes. */
+        onChange(cb) {
+            if (typeof cb === 'function') _onChangeListeners.push(cb);
+        },
+
+        /** Sets the whisper text to an arbitrary message. */
+        whisper(text) {
+            elements.whisperText.textContent = text;
+        },
+
+        /** Manually re-runs the overdue check (and updates vignette). */
+        flagOverdue() {
+            checkOverdueSouls();
+        }
+    };
 
     // ========================================
     // START APPLICATION
