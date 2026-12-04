@@ -225,6 +225,9 @@
 
     const stake = parseInt(pactStakeEl.value, 10) || 0;
     const shame = pactShameEl ? pactShameEl.checked : false;
+    const kindEl = document.getElementById('pact-kind');
+    const stepsEl = document.getElementById('pact-steps');
+    const runSteps = kindEl && kindEl.value === 'run' ? Math.max(10, Math.min(500, parseInt(stepsEl.value, 10) || 30)) : 0;
 
     const name = pactNameEl.value.trim();
 
@@ -234,7 +237,7 @@
 
     try {
       await window.Haunt.getOrCreateKeypair();
-      const payload = window.Haunt.buildPact(_currentPactSoul, forfeit, name, stake, forfeitType, forfeitUrl, shame);
+      const payload = window.Haunt.buildPact(_currentPactSoul, forfeit, name, stake, forfeitType, forfeitUrl, shame, runSteps);
       _currentPactPayload = payload;
       const { link } = await window.Haunt.signPayload(payload);
       _currentPactLink = link;
@@ -258,7 +261,8 @@
         stake:       stake,
         forfeitType: forfeitType,
         forfeitUrl:  forfeitUrl,
-        shame:       shame
+        shame:       shame,
+        run:         runSteps > 0 ? { steps: runSteps } : null
       });
       saveMine(mine);
 
@@ -368,7 +372,8 @@
         stake:       typeof pact.stake === 'number' ? pact.stake : 0,
         forfeitType: pact.forfeitType || 'Promise',
         forfeitUrl:  pact.forfeitUrl  || '',
-        shame:       pact.shame === true
+        shame:       pact.shame === true,
+        run:         pact.run || null
       });
       saveWitnessed(witnessed);
       renderWitnessedPanel();
@@ -421,7 +426,7 @@
 
     const completedAt = new Date().toISOString();
     window.Haunt.getOrCreateKeypair().then(() => {
-      const proofPayload = window.Haunt.buildProof(pact, completedAt);
+      const proofPayload = window.Haunt.buildProof(pact, completedAt, pact.run ? (window.Run ? window.Run.get(pact.id) || { steps: 0, mode: 'none', escaped: false } : null) : null);
       return window.Haunt.signPayload(proofPayload);
     }).then(({ link }) => {
       proofLinkEl.value     = link;
@@ -482,7 +487,7 @@
     const late = done > due;
 
     // Allow overwriting a BROKEN pact with KEPT LATE
-    witnessed[idx] = { ...wp, proof: { completedAt, late } };
+    witnessed[idx] = { ...wp, proof: { completedAt, late, run: payload.run || null } };
     saveWitnessed(witnessed);
     renderWitnessedPanel();
 
@@ -611,6 +616,14 @@
         extraHtml = `<br><span class="pact-pending-note">${timeLeft}</span>`;
       }
 
+      let runHtml = '';
+      if (wp.run) {
+        const r = wp.proof && wp.proof.run;
+        const modeTxt = r && r.mode === 'phone' ? 'phone-reported' : r && r.mode === 'manual' ? 'manual taps' : r && r.mode === 'simulated' ? 'simulated (test)' : '';
+        runHtml = r && r.escaped
+          ? `<br><span class="pact-run-note">ran ${escHtml(String(r.steps))} steps (target ${escHtml(String(wp.run.steps))}), escaped, ${modeTxt}</span>`
+          : `<br><span class="pact-run-note">run pact, target ${escHtml(String(wp.run.steps))} steps${wp.proof ? ', no escaped run, not verified' : ''}</span>`;
+      }
       const stakeHtml = stakeStr ? `<br><span class="pact-stake-note">${escHtml(stakeStr)}</span>` : '';
       const typeHtml  = `<br><span class="pact-type-note">${escHtml(ftype)}</span>`;
       const shameHtml = wp.shame ? `<br><span class="pact-shame-tag">shame post agreed</span>` : '';
@@ -619,7 +632,7 @@
         <td class="pact-cell pact-cell--soul">${escHtml(wp.soul.text)}</td>
         <td class="pact-cell pact-cell--who">${escHtml(who)}</td>
         <td class="pact-cell pact-cell--due">${escHtml(dueStr)}</td>
-        <td class="pact-cell pact-cell--status">${statusHtml}${stakeHtml}${typeHtml}${shameHtml}${extraHtml}</td>
+        <td class="pact-cell pact-cell--status">${statusHtml}${stakeHtml}${typeHtml}${runHtml}${shameHtml}${extraHtml}</td>
       `;
       tbody.appendChild(tr);
     });
