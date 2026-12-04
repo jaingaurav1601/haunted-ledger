@@ -1,0 +1,17 @@
+# Blood Pacts: requirements
+Problem: people procrastinate on tasks that only they can see. A commitment with an outside witness, a deadline and an agreed forfeit raises follow-through (commitment contracts, e.g. Gine, Karlan, Zinman 2010, a smoking-cessation trial, modest effect). Blood Pacts add that to Haunted Ledger with no server.
+
+Terms: owner = the person whose ledger holds the soul. Witness = a friend with their own ledger.
+
+R1. A soul that has a deadline gets a "Pact" button next to Send. A soul without a deadline shows the button disabled with the hint "Set a deadline first". Deadline must be in the future.
+R2. The Pact dialog asks for a forfeit (required text, max 80 chars, e.g. "I buy the coffee") and an optional owner name (max 30 chars). "Seal the pact" creates a signed pact link. It shows the link, a Copy button and the owner fingerprint. The soul then shows a "pact sealed" tag.
+R3. Pact envelope: payload {v:1, type:"pact", pact:{id, soul:{text, due}, forfeit, name}, from, ts, nonce}, signed with the existing ECDSA key (same canonical JSON, same envelope {payload, sig, pub}, same #haunt= link). Existing haunts have no type and keep working as type "haunt".
+R4. Opening a pact link verifies the signature. Valid: dialog "Pact received, signature verified, from ledger <fp>", the soul text, deadline, forfeit and Accept ("Witness this pact") and Decline. Accept stores it as a witnessed pact (id, fingerprint, public JWK, soul, due, forfeit, name, acceptedAt). Invalid: the same single message as tampered haunts: "TAMPERED: signature check failed, haunt rejected".
+R5. A "Pacts I witness" panel lists witnessed pacts with a status computed on every render and every 30 seconds: PENDING (with time left), KEPT, KEPT LATE, or BROKEN (deadline passed with no proof; shows "<name or fingerprint> owes: <forfeit>").
+R6. When the owner completes a soul that has a pact, a dialog offers "Send proof": a signed proof link. Proof payload {v:1, type:"proof", pact:{id}, completedAt, from, ts, nonce}. Completing a pact soul never blocks on the dialog. The owner can also reopen proof from the soul before it is banished is not required.
+R7. Opening a proof link verifies the signature. It must match a witnessed pact in this ledger by id AND the same fingerprint AND the same public key as the one stored at accept time. Valid and completedAt <= due: pact becomes KEPT. Valid and later: KEPT LATE. Signature fails: the TAMPERED message. Signature valid but no matching pact or a different key: "No matching pact in this ledger" (not tamper wording). A proof for an already BROKEN pact still marks it KEPT LATE.
+R8. Tamper demo for pacts: in the pact dialog a "Tamper demo" button opens a copy of the pact link with a changed byte so the receiver shows the TAMPERED message (same mechanism as haunts).
+R9. Banshee (existing agent) adds a line to the Seance log for each BROKEN witnessed pact when the Coven is summoned: task "banshee -> ledger [wail] pact broken". Keep existing tasks unchanged.
+R10. Honest labels: the panel footer says "No server. Status is judged by this device's clock. The forfeit is a promise between friends, not enforced." Nothing is sent anywhere. Do not use the words "secure", "unbreakable" or "verified identity".
+R11. Accessibility: new dialogs reuse the existing focus trap, Escape closes, ARIA labels on buttons.
+R12. All existing behaviour and both E2E tests keep passing.
