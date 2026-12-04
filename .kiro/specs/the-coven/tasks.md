@@ -1,0 +1,13 @@
+# The Coven: tasks
+- [x] 1. Add window.HauntedLedger API to app.js without changing behavior
+- [x] 2. Add Coven panel markup and styles
+- [x] 3. Implement task bus and Seance log (coven.js)
+- [x] 4. Implement Banshee, Reaper (doom score) and Medium (split) agents
+- [x] 5. Doom badges and ordering, accept-rites flow
+- [x] 6. agent-card.json and Agent card dialog
+- [x] 7. WebCrypto keypair, fingerprint, canonical JSON, sign (haunt.js)
+- [x] 8. Send dialog with link, raw JSON, tamper demo
+- [x] 9. Hash import: verify, accept/decline, tamper rejection
+- [x] 10. Accessibility pass (focus trap, Escape, ARIA)
+- [x] 11. E2E tests: coven round, doom order, rites accepted, haunt verified, haunt tampered rejected
+- [x] 12. README, docs, honest limits
