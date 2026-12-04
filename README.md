@@ -17,6 +17,20 @@ A hauntingly beautiful to-do list application where tasks are souls trapped in a
 - **Respects Motion Preferences**: Reduced animations for users who prefer less motion
 - **Zero Dependencies**: Pure HTML, CSS, and JavaScript - no external libraries
 
+## v2: The Coven (agent-to-agent)
+
+Your to-do list is dead. Let's haunt it back to life.
+
+- **Three agents in the page**: Banshee scans the ledger, Reaper scores each soul's doom (overdue, due soon, age) and orders the list with a "Doom #1" badge, Medium splits the top soul into a short rites checklist you can accept.
+- **A2A-style task bus**: agents hand each other tasks (submitted, working, completed) and every hop shows in the Seance log. The agent card is published at [agent-card.json](agent-card.json), shaped after the A2A Agent Card idea.
+- **Haunting a friend's ledger**: "Haunt" signs a soul with an ECDSA key (WebCrypto), and makes a link with a fingerprint. The receiving ledger verifies the signature and offers to accept the soul tagged "haunted by <fingerprint>". A tamper demo and hand-edited links are rejected.
+- **Spec-driven**: see `.kiro/specs/the-coven/` (requirements, design, tasks) and `tests/e2e_coven.py`.
+
+### Honest limits
+- The agents are deterministic rules running in your browser. There is no LLM and no network call.
+- The task bus is A2A-flavoured, not a full implementation of the A2A protocol or a network transport.
+- The key is generated per browser and kept locally. The fingerprint proves the soul was not changed in transit, not who the sender is.
+
 ## Usage
 
 Simply open `index.html` in a modern web browser. No build step or server required.
@@ -75,6 +89,10 @@ haunted-ledger/
 ├── index.html          # Main HTML structure
 ├── style.css           # All styles and animations
 ├── app.js              # Application logic and effects
+├── coven.js            # Agents and task bus
+├── haunt.js            # Signing, send and receive dialogs
+├── agent-card.json     # Agent card
+├── tests/              # E2E tests
 ├── README.md           # This file
 └── .kiro/
     ├── steering/
@@ -94,7 +112,7 @@ MIT License. Copyright (c) 2026 Gaurav Jain. See [LICENSE](LICENSE).
 
 - Live: https://jaingaurav1601.github.io/haunted-ledger/
 - Demo video (real screen recording, captions only): https://youtu.be/XeuiTky8tGk
-- E2E test in a real browser: `pip install playwright && playwright install chromium && python tests/e2e.py` (add `http://localhost:8000/` to test a local copy)
+- E2E test in a real browser: `pip install playwright && playwright install chromium && python tests/e2e.py` and `python tests/e2e_coven.py` (add `http://localhost:8000/` to test a local copy)
 - How Kiro was used: [docs/KIRO_WORKFLOW.md](docs/KIRO_WORKFLOW.md)
 
 ## Credits
