@@ -77,6 +77,19 @@
     const now = new Date();
     const overdueSouls = souls.filter(s => !s.completed && s.dueAt && new Date(s.dueAt) < now);
     const wails = overdueSouls.map(s => `The spirit of "${s.text}" wails without rest...`);
+
+    // R9: add wails for broken witnessed pacts
+    try {
+      const witnessed = JSON.parse(localStorage.getItem('hauntedLedger.pacts.witnessed') || '[]');
+      witnessed.forEach(wp => {
+        const st = window.Pacts ? window.Pacts.status(wp, now) : null;
+        if (st === 'BROKEN') {
+          const who = wp.name || wp.fingerprint;
+          wails.push(`banshee -> ledger [wail] pact broken: "${wp.soul.text}" — ${who} owes: ${wp.forfeit}`);
+        }
+      });
+    } catch (e) { /* ignore */ }
+
     return { wails, overdueSouls };
   }
 
@@ -306,6 +319,15 @@
     bus.post(t1);
     updateLogEntry(t1.id, 'completed');
     setAgentStatus('banshee', '✓');
+
+    // Broken blood pacts: one logged task per pact, banshee -> ledger
+    for (const wp of (window.Pacts && window.Pacts.brokenPacts ? window.Pacts.brokenPacts() : [])) {
+      const tp = makeTask({ from: 'banshee', to: 'ledger', skill: 'pact-broken', input: { pact: wp.id } });
+      bus.post(tp); logEntry(tp);
+      window.HauntedLedger.whisper(`Pact broken: ${wp.name || wp.fingerprint} owes: ${wp.forfeit}`);
+      tp.state = 'completed'; bus.post(tp); updateLogEntry(tp.id, 'completed');
+      await delay(Math.min(D, 300));
+    }
 
     await delay(D);
 
