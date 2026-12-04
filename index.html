@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Haunted Ledger</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <canvas id="fog-canvas" aria-hidden="true"></canvas>
+    
+    <div class="cursor-lantern" aria-hidden="true"></div>
+    
+    <main class="container">
+        <header class="ledger-header">
+            <h1 class="title">Haunted Ledger</h1>
+            <p class="whisper" id="whisper-text" aria-live="polite"></p>
+            <button id="audio-toggle" class="audio-btn" aria-label="Toggle ambient audio">
+                <span class="audio-icon">🔇</span>
+            </button>
+        </header>
+
+        <div class="ledger-book">
+            <div class="candle-left" aria-hidden="true">
+                <div class="flame"></div>
+                <div class="wick"></div>
+                <div class="wax"></div>
+            </div>
+
+            <div class="parchment">
+                <form id="task-form" class="quill-input-container">
+                    <label for="task-input" class="visually-hidden">Enter a new soul to record</label>
+                    <input 
+                        type="text" 
+                        id="task-input" 
+                        class="quill-input" 
+                        placeholder="Inscribe a soul into the ledger..."
+                        autocomplete="off"
+                        required
+                    >
+                    <div class="datetime-input-group">
+                        <label for="due-date">Due:</label>
+                        <input 
+                            type="date" 
+                            id="due-date" 
+                            class="due-input"
+                            aria-label="Due date"
+                        >
+                        <input 
+                            type="time" 
+                            id="due-time" 
+                            class="due-input"
+                            aria-label="Due time"
+                        >
+                    </div>
+                    <button type="submit" class="seal-btn">Seal in Wax</button>
+                </form>
+
+                <ul id="task-list" class="soul-list" role="list"></ul>
+            </div>
+
+            <div class="candle-right" aria-hidden="true">
+                <div class="flame"></div>
+                <div class="wick"></div>
+                <div class="wax"></div>
+            </div>
+        </div>
+    </main>
+
+    <div class="vignette" id="vignette" aria-hidden="true"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
