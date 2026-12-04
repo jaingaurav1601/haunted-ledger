@@ -140,7 +140,7 @@
 
       // Re-derive fingerprint from embedded public key
       const fp = await computeFingerprint(pub);
-      if (fp !== payload.from) return { ok: false, reason: 'fingerprint mismatch' };
+      if (fp !== payload.from) return { ok: false, reason: 'signature check failed' };
 
       const pubKey = await crypto.subtle.importKey(
         'jwk', pub,
@@ -159,10 +159,10 @@
         encoded
       );
 
-      if (!valid) return { ok: false, reason: 'signature invalid' };
+      if (!valid) return { ok: false, reason: 'signature check failed' };
       return { ok: true, fingerprint: fp };
     } catch (e) {
-      return { ok: false, reason: 'parse error: ' + e.message };
+      return { ok: false, reason: 'signature check failed' };
     }
   }
 
@@ -328,7 +328,7 @@
     } else {
       recvStatusEl.textContent = `TAMPERED: signature check failed, haunt rejected`;
       recvStatusEl.className   = 'haunt-recv-status haunt-recv-status--tampered';
-      recvBodyEl.textContent   = reason ? `Reason: ${reason}` : '';
+      recvBodyEl.textContent   = '';
       recvTamperedEl.hidden    = false;
       recvAcceptBtn.hidden     = true;
       _pendingHaunt = null;
@@ -383,7 +383,7 @@
       const json = new TextDecoder().decode(base64urlDecode(b64));
       envelope = JSON.parse(json);
     } catch (e) {
-      openRecvDialog({ ok: false, reason: 'malformed envelope' });
+      openRecvDialog({ ok: false, reason: 'signature check failed' });
       return;
     }
 
