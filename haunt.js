@@ -329,7 +329,7 @@
       recvStatusEl.textContent = `TAMPERED: signature check failed, haunt rejected`;
       recvStatusEl.className   = 'haunt-recv-status haunt-recv-status--tampered';
       recvBodyEl.textContent   = '';
-      recvTamperedEl.hidden    = false;
+      recvTamperedEl.hidden    = true;
       recvAcceptBtn.hidden     = true;
       _pendingHaunt = null;
     }
