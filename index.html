@@ -203,8 +203,106 @@
     </div>
     <div class="coven-dialog-backdrop" id="haunt-recv-backdrop" hidden></div>
 
+    <!-- ========================================
+         PACT DIALOG (R2)
+         ======================================== -->
+    <div id="pact-dialog" class="coven-dialog" role="dialog" aria-modal="true"
+         aria-labelledby="pact-dialog-title" hidden>
+        <div class="coven-dialog-box haunt-dialog-box">
+            <div class="coven-dialog-header">
+                <h2 id="pact-dialog-title" class="coven-dialog-title">Seal a Pact</h2>
+                <button id="pact-close" class="coven-dialog-close" aria-label="Close pact dialog">✕</button>
+            </div>
+
+            <p id="pact-fingerprint" class="haunt-fingerprint" aria-live="polite"></p>
+
+            <label class="haunt-label" for="pact-forfeit">Forfeit <span class="pact-required" aria-hidden="true">*</span></label>
+            <input type="text" id="pact-forfeit" class="pact-input"
+                   maxlength="80" placeholder="e.g. I buy the coffee"
+                   aria-label="Forfeit (required, max 80 characters)" required>
+
+            <label class="haunt-label" for="pact-name">Your name (optional)</label>
+            <input type="text" id="pact-name" class="pact-input"
+                   maxlength="30" placeholder="e.g. Alice"
+                   aria-label="Your name (optional, max 30 characters)">
+
+            <button id="pact-seal" class="coven-btn coven-btn--primary"
+                    aria-label="Seal the pact and generate a signed link">
+                Seal the pact
+            </button>
+
+            <div id="pact-link-section" hidden>
+                <label class="haunt-label" for="pact-link">Pact link</label>
+                <textarea id="pact-link" class="haunt-textarea haunt-textarea--link"
+                          readonly aria-label="Pact link" rows="3"></textarea>
+
+                <div class="haunt-actions">
+                    <button id="pact-copy" class="coven-btn coven-btn--ghost" aria-label="Copy pact link to clipboard">Copy Link</button>
+                    <button id="pact-tamper" class="coven-btn coven-btn--ghost haunt-btn--tamper"
+                            aria-label="Open tampered version of this pact link (tamper demo)">Tamper (demo)</button>
+                </div>
+            </div>
+
+            <p class="haunt-disclaimer">
+                No server. The pact link carries a signature. The forfeit is a promise between friends, not enforced.
+            </p>
+        </div>
+    </div>
+    <div class="coven-dialog-backdrop" id="pact-backdrop" hidden></div>
+
+    <!-- ========================================
+         PROOF DIALOG (R6)
+         ======================================== -->
+    <div id="proof-dialog" class="coven-dialog" role="dialog" aria-modal="true"
+         aria-labelledby="proof-dialog-title" hidden>
+        <div class="coven-dialog-box haunt-dialog-box">
+            <div class="coven-dialog-header">
+                <h2 id="proof-dialog-title" class="coven-dialog-title">Send Proof</h2>
+                <button id="proof-close" class="coven-dialog-close" aria-label="Close proof dialog">✕</button>
+            </div>
+
+            <p class="haunt-recv-body">Your witness will see the pact as KEPT or KEPT LATE.</p>
+
+            <label class="haunt-label" for="proof-link">Proof link</label>
+            <textarea id="proof-link" class="haunt-textarea haunt-textarea--link"
+                      readonly aria-label="Proof link" rows="3"></textarea>
+
+            <div class="haunt-actions">
+                <button id="proof-copy" class="coven-btn coven-btn--ghost" aria-label="Copy proof link to clipboard">Copy</button>
+            </div>
+
+            <p class="haunt-disclaimer">
+                No server. The proof link carries a signature. Send it to whoever witnessed the pact.
+            </p>
+        </div>
+    </div>
+    <div class="coven-dialog-backdrop" id="proof-backdrop" hidden></div>
+
+    <!-- ========================================
+         PACTS WITNESSED PANEL (R5, R10)
+         ======================================== -->
+    <section id="pacts-panel" class="pacts-panel" aria-label="Pacts I witness">
+        <h2 class="pacts-title">Pacts I Witness</h2>
+        <table class="pacts-table" aria-label="Witnessed pacts">
+            <thead>
+                <tr>
+                    <th class="pact-cell pact-cell--soul">Soul</th>
+                    <th class="pact-cell pact-cell--who">From</th>
+                    <th class="pact-cell pact-cell--due">Due</th>
+                    <th class="pact-cell pact-cell--status">Status</th>
+                </tr>
+            </thead>
+            <tbody class="pacts-tbody">
+                <tr><td colspan="4" class="pacts-empty">No pacts witnessed yet.</td></tr>
+            </tbody>
+        </table>
+        <p class="pacts-footer">
+            No server. Status is judged by this device's clock. The forfeit is a promise between friends, not enforced.
+        </p>
+    </section>
     <script src="app.js"></script>
     <script src="coven.js"></script>
     <script src="haunt.js"></script>
+    <script src="pacts.js"></script>
 </body>
 </html>
