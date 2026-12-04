@@ -49,7 +49,22 @@
   function renderMeter() {
     const el = document.getElementById('credits-meter');
     if (!el) return;
-    el.textContent = 'Soul credits: ' + creditsObj().balance;
+    const bal = creditsObj().balance;
+    const prev = el.dataset.shown != null ? Number(el.dataset.shown) : null;
+    el.dataset.shown = String(bal);
+    if (prev === null || prev === bal) { el.textContent = 'Soul credits: ' + bal; return; }
+    if (bal < prev && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.classList.add('draining');
+      const t0 = performance.now(), dur = 1400;
+      (function step(t) {
+        const k = Math.min(1, (t - t0) / dur);
+        el.textContent = 'Soul credits: ' + Math.round(prev + (bal - prev) * k);
+        if (k < 1) requestAnimationFrame(step);
+        else { el.textContent = 'Soul credits: ' + bal; setTimeout(() => el.classList.remove('draining'), 600); }
+      })(t0);
+    } else {
+      el.textContent = 'Soul credits: ' + bal;
+    }
   }
 
   // ──────────────────────────────────────────────────────────
@@ -155,7 +170,7 @@
     const h1   =       3600 * 1000;
 
     // Level 4: broken (outcome set) — dismissed separately
-    if (p.outcome === 'broken' && !p.ghostDismissed) return 4;
+    if (p.outcome === 'broken' && !p.ghostDismissed) return (nowMs - due >= h1) ? 4 : 3;  // 3 in the first hour overdue, 4 after
     // If stakeSettled (kept or too-late), no escalation
     if (p.stakeSettled) return 0;
 
