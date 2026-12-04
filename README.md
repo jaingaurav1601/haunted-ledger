@@ -54,6 +54,16 @@ Blood Pacts now have real consequences, and still no money moves.
 
 Honest limits: credits are not money and nobody collects them. The savings and charity pledges are promises between friends, and donations happen on the charity's own site. Tested in `tests/e2e_stakes.py` (clock shift, three browser contexts).
 
+## Run Pact: escape the ghost
+
+Seal a pact of type **Run** with a target step count and a deadline. The task only counts as done when you finish an escaped **Ghost Chase** run: a ghost starts 6 steps behind and gains 1.5 steps a second, every step you take opens one step of gap, and you must reach the target before it catches you. Miss the deadline and every penalty fires: soul credits drain, your pledge is owed, and the opt-in shame link appears.
+
+- Steps come from manual taps (button, Space, alternating arrow keys) by default, or from phone motion (DeviceMotion, iOS asks permission) if you choose it. The mode is recorded.
+- The signed proof carries steps, mode and escaped. The witness sees "ran 30 steps (target 30), escaped, manual taps".
+- Ticking a run pact's checkbox without an escaped run opens the game instead.
+
+Honest limits: steps are phone-reported or manual taps. The signature proves the proof was not edited, not that you moved. No money moves. Tested in `tests/e2e_run.py`.
+
 ## Usage
 
 Simply open `index.html` in a modern web browser. No build step or server required.
@@ -116,6 +126,7 @@ haunted-ledger/
 ├── haunt.js            # Signing, send and receive dialogs
 ├── pacts.js            # Blood Pacts
 ├── stakes.js           # Soul credits, escalation, shame post links
+├── run.js              # Run Pact: Ghost Chase game and step sources
 ├── agent-card.json     # Agent card
 ├── tests/              # E2E tests
 ├── README.md           # This file
@@ -137,7 +148,7 @@ MIT License. Copyright (c) 2026 Gaurav Jain. See [LICENSE](LICENSE).
 
 - Live: https://jaingaurav1601.github.io/haunted-ledger/
 - Demo video (real screen recording, captions only): https://youtu.be/XeuiTky8tGk
-- E2E test in a real browser: `pip install playwright && playwright install chromium && python tests/e2e.py` and `python tests/e2e_coven.py` and `python tests/e2e_pacts.py` and `python tests/e2e_stakes.py` (add `http://localhost:8000/` to test a local copy)
+- E2E test in a real browser: `pip install playwright && playwright install chromium && python tests/e2e.py` and `python tests/e2e_coven.py` and `python tests/e2e_pacts.py` and `python tests/e2e_stakes.py` and `python tests/e2e_run.py` (add `http://localhost:8000/` to test a local copy)
 - How Kiro was used: [docs/KIRO_WORKFLOW.md](docs/KIRO_WORKFLOW.md)
 
 ## Credits
